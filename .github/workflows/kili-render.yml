@@ -64,10 +64,10 @@ jobs:
           T=$(awk "BEGIN{print $D + $H}")
           # Tonspur des Clips, sonst Stille
           if ffprobe -v error -select_streams a -show_entries stream=index -of csv=p=0 in.mp4 | grep -q .; then A="[0:a]"; ANULL=(); else A="[4:a]"; ANULL=(-f lavfi -t "$T" -i anullsrc=r=44100:cl=stereo); fi
-          # Frage 0–3,5 s, Hinweis ab 4 s, Karte nach Clipende
+          # Frage 0–3,5 s, Hinweis ab 4 s, Karte nach Clipende; der Hinweis liegt über der Karte, damit ihn deren Abdunklung nicht verdeckt
           ffmpeg -v error -y -i in.mp4 -loop 1 -t "$T" -i "render/hook-$OVERLAY.png" -loop 1 -t "$T" -i render/end.png \
             -loop 1 -t "$T" -i "$KARTE" "${ANULL[@]}" \
-            -filter_complex "[0:v]scale=720:1280,setsar=1,fps=24,tpad=stop_mode=clone:stop_duration=$H[b];[b][1:v]overlay=0:0:enable='lt(t,3.5)'[a];[2:v]format=rgba,fade=t=in:st=4:d=0.3:alpha=1[e];[a][e]overlay=0:0:enable='gte(t,4)'[c];[3:v]format=rgba,fade=t=in:st=$D:d=0.2:alpha=1[k];[c][k]overlay=0:0:enable='gte(t,$D)',trim=duration=$T,format=yuv420p,setsar=1[v];${A}aresample=44100,asetpts=PTS-STARTPTS,apad=whole_dur=$T,afade=t=out:st=$D:d=1.2[au]" \
+            -filter_complex "[0:v]scale=720:1280,setsar=1,fps=24,tpad=stop_mode=clone:stop_duration=$H[b];[b][1:v]overlay=0:0:enable='lt(t,3.5)'[a];[2:v]format=rgba,fade=t=in:st=4:d=0.3:alpha=1[e];[3:v]format=rgba,fade=t=in:st=$D:d=0.2:alpha=1[k];[a][k]overlay=0:0:enable='gte(t,$D)'[c];[c][e]overlay=0:0:enable='gte(t,4)',trim=duration=$T,format=yuv420p,setsar=1[v];${A}aresample=44100,asetpts=PTS-STARTPTS,apad=whole_dur=$T,afade=t=out:st=$D:d=1.2[au]" \
             -map "[v]" -map "[au]" -t "$T" -c:v libx264 -preset medium -crf 20 -c:a aac -b:a 160k -movflags +faststart "kampagne/auto/$JOB.mp4"
           ls -la "kampagne/auto/$JOB.mp4"
 
