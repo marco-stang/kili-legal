@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kili Josiyam on Google Play</title>
+<meta name="description" content="Kili draws one of 27 nakshatra cards for you. Drawing is free.">
+<meta property="og:title" content="Kili Josiyam: Parrot Astrology">
+<meta property="og:description" content="Kili draws one of 27 nakshatra cards for you. Drawing is free.">
+<meta property="og:image" content="https://marco-stang.github.io/kili-legal/app/kili.jpg">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;
+    background:#1d1712 url(kili.jpg) center 30%/cover no-repeat;color:#f3e6cc;font-family:Georgia,serif;text-align:center}
+  main{padding:90px 24px 36px;background:linear-gradient(rgba(29,23,18,0),rgba(29,23,18,.94) 38%)}
+  h1{margin:0 0 8px;font-size:1.7rem;color:#d9a441}
+  p{margin:0 auto 20px;max-width:24rem;font-size:1.05rem;line-height:1.5}
+  a.b{display:block;max-width:24rem;margin:0 auto;padding:16px;border-radius:999px;background:#d9a441;color:#1d1712;
+    font:600 1.1rem system-ui,sans-serif;text-decoration:none}
+  small{display:block;margin-top:16px;font:.8rem system-ui,sans-serif;opacity:.75}
+  small a{color:inherit}
+</style>
+</head>
+<body>
+<main>
+  <h1>Kili has a card for you</h1>
+  <p>Your card is free. The full reading is sealed.</p>
+  <a class="b" id="go" href="https://play.google.com/store/apps/details?id=app.kili.josiyam&amp;referrer=utm_source%3Dinstagram%26utm_medium%3Dpaid%26utm_campaign%3Dsiegel">Get Kili on Google Play</a>
+  <small>For Android. <a href="../">Privacy</a></small>
+</main>
+<script>
+// Leitet direkt zum Store weiter; ohne Skript oder bei blockierter Weiterleitung bleibt der Knopf.
+// ?k=<name> setzt eine andere Kampagne (UTM), die Seite selbst speichert und misst nichts.
+(function () {
+  var k = new URLSearchParams(location.search).get("k"), a = document.getElementById("go");
+  if (k && /^[a-z0-9-]{1,30}$/.test(k)) a.href = a.href.replace("utm_campaign%3Dsiegel", "utm_campaign%3D" + k);
+  if (!/[?&]stay\b/.test(location.search)) setTimeout(function () { location.href = a.href; }, 400);
+})();
+</script>
+</body>
+</html>
