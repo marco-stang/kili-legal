@@ -12,7 +12,7 @@ on:
     inputs:
       video_url: { description: "Quellvideo (kie.ai)", required: true }
       job_id: { description: "Kennung, nur A-Z a-z 0-9 _ -", required: true }
-      overlay: { description: "karte | nicht-heute | links-rechts | nickerchen | bringen | blume", required: false, default: "karte" }
+      overlay: { description: "karte | nicht-heute | links-rechts | nickerchen | bringen | blume | siegel", required: false, default: "karte" }
       resume_url: { description: "n8n-Warte-URL (optional)", required: false, default: "" }
 
 permissions:
@@ -40,7 +40,7 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$JOB" =~ ^[A-Za-z0-9_-]{1,64}$ ]] || { echo "ungültige job_id"; exit 1; }
-          [[ "$OVERLAY" =~ ^(karte|nicht-heute|links-rechts|nickerchen|bringen|blume)$ ]] || echo "OVERLAY=karte" >> "$GITHUB_ENV"
+          [[ "$OVERLAY" =~ ^(karte|nicht-heute|links-rechts|nickerchen|bringen|blume|siegel)$ ]] || echo "OVERLAY=karte" >> "$GITHUB_ENV"
           [[ "$VIDEO_URL" =~ ^https://[a-z0-9.-]*aiquickdraw\.com/ ]] || { echo "Quelle nicht erlaubt"; exit 1; }
           if [ -n "$RESUME_URL" ] && ! [[ "$RESUME_URL" =~ ^https://n8n\.stangai\.cloud/ ]]; then echo "Warte-URL nicht erlaubt"; exit 1; fi
 
@@ -53,9 +53,11 @@ jobs:
           curl -fsSL --max-time 120 "$VIDEO_URL" -o in.mp4
           mkdir -p kampagne/auto
           D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 in.mp4)
-          # Auflösung: Standbild + Karte mit echtem App-Text (2,4 s); bei "nicht-heute", "nickerchen" und "blume" zieht Kili keine Karte
-          if [[ "$OVERLAY" =~ ^(nicht-heute|nickerchen|blume)$ ]]; then H=0; KARTE=render/end.png; else
-            H=2.4; N=$(wc -l < render/karten.txt)
+          # Auflösung: Standbild + Karte mit echtem App-Text (3 s), "siegel" hat eine eigene Schlusskarte (3,6 s); bei "nicht-heute", "nickerchen" und "blume" zieht Kili keine Karte
+          if [[ "$OVERLAY" =~ ^(nicht-heute|nickerchen|blume)$ ]]; then H=0; KARTE=render/end.png
+          elif [ "$OVERLAY" = "siegel" ]; then H=3.6; KARTE=render/siegel-zu.png
+          else
+            H=3; N=$(wc -l < render/karten.txt)
             NR=$(sed -n "$(( $(printf '%s' "$JOB" | cksum | cut -d' ' -f1) % N + 1 ))p" render/karten.txt)
             KARTE="render/karte-$NR.png"; echo "Karte $NR"
           fi
